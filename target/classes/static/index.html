@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>JSON Submitter</title>
+    <style>body{font-family:Arial;margin:2rem}textarea{width:100%;height:300px}</style>
+  </head>
+  <body>
+    <h1>Submit JSON payload</h1>
+    <p>Paste JSON below and click Submit.</p>
+    <textarea id="json">{ "name": "Alice", "age": 30 }</textarea>
+    <div style="margin-top:1rem">
+      <button id="submit">Submit</button>
+    </div>
+    <pre id="out" style="margin-top:1rem;background:#f6f6f6;padding:1rem"></pre>
+
+    <script>
+      document.getElementById('submit').addEventListener('click', async () => {
+        const txt = document.getElementById('json').value;
+        let parsed;
+        try { parsed = JSON.parse(txt); } catch(e){ document.getElementById('out').textContent = 'Invalid JSON: ' + e; return; }
+        const res = await fetch('/submit', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(parsed) });
+        const j = await res.json();
+        document.getElementById('out').textContent = JSON.stringify(j, null, 2);
+      });
+    </script>
+  </body>
+</html>
